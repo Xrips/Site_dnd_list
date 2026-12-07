@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лист Персонажа — Интерактивный бланк НРИ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Фэнтези и рукописные шрифты с поддержкой кириллицы -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold-bright: #f3d285;
+            --gold-mid: #c59b43;
+            --gold-dark: #7a581d;
+            --iron-dark: #141210;
+            --iron-panel: #1c1916;
+            --parchment-light: #f4e6cc;
+            --parchment-mid: #e6d1aa;
+            --parchment-dark: #cbb082;
+            --ink-color: #23180d;
+        }
+
+        body {
+            background-color: #0d0b0a;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(197, 155, 67, 0.14) 0%, transparent 60%),
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 6px);
+            font-family: 'Philosopher', Georgia, serif;
+            color: #f0e6d2;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Заголовки в стиле фэнтези */
+        .fantasy-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Основной лист персонажа */
+        .sheet-wrapper {
+            background: linear-gradient(160deg, #1f1b18 0%, #12100e 50%, #1a1612 100%);
+            border: 3px solid var(--gold-mid);
+            box-shadow: 
+                0 0 0 2px #0a0908,
+                0 0 0 5px var(--gold-dark),
+                0 20px 50px rgba(0, 0, 0, 0.9),
+                inset 0 0 40px rgba(0, 0, 0, 0.85);
+            position: relative;
+        }
+
+        /* Золотая витиеватая рамка блока */
+        .ornate-box {
+            background: linear-gradient(180deg, rgba(32, 28, 24, 0.95) 0%, rgba(20, 17, 14, 0.98) 100%);
+            border: 1.5px solid var(--gold-mid);
+            box-shadow: 
+                inset 0 0 0 1px rgba(0, 0, 0, 0.8),
+                inset 0 0 15px rgba(0, 0, 0, 0.75),
+                0 2px 6px rgba(0, 0, 0, 0.6);
+            border-radius: 6px;
+            position: relative;
+        }
+
+        /* Угловые акценты на блоках */
+        .ornate-box::before,
+        .ornate-box::after {
+            content: "❖";
+            position: absolute;
+            font-size: 9px;
+            color: var(--gold-bright);
+            opacity: 0.7;
+            pointer-events: none;
+            line-height: 1;
+        }
+        .ornate-box::before { top: 2px; left: 4px; }
+        .ornate-box::after { top: 2px; right: 4px; }
+
+        /* Шапка-лента внутри блока */
+        .section-banner {
+            background: linear-gradient(90deg, rgba(24,20,16,0.9) 0%, rgba(56,43,24,0.95) 50%, rgba(24,20,16,0.9) 100%);
+            border-bottom: 1px solid var(--gold-mid);
+            color: var(--gold-bright);
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-align: center;
+            padding: 3px 8px;
+            text-shadow: 0 1px 3px #000;
+            border-radius: 4px 4px 0 0;
+        }
+
+        /* Поля с текстурой состаренного пергамента */
+        .parchment-input {
+            background: linear-gradient(180deg, #ead8b8 0%, #f5e9d3 45%, #e2cda4 100%);
+            border: 1.5px solid #8a6626;
+            box-shadow: 
+                inset 0 2px 4px rgba(62, 42, 16, 0.35),
+                inset 0 0 8px rgba(138, 102, 38, 0.25),
+                0 1px 0 rgba(243, 210, 133, 0.25);
+            color: var(--ink-color);
+            font-family: 'Philosopher', sans-serif;
+            font-weight: 700;
+            border-radius: 4px;
+            transition: all 0.18s ease;
+        }
+
+        .parchment-input:focus {
+            outline: none;
+            border-color: var(--gold-bright);
+            box-shadow: 
+                0 0 8px rgba(243, 210, 133, 0.65),
+                inset 0 1px 3px rgba(62, 42, 16, 0.3);
+            background: linear-gradient(180deg, #f3e4c8 0%, #fbf3e4 50%, #ebd8b4 100%);
+        }
+
+        .parchment-input::placeholder {
+            color: rgba(74, 53, 28, 0.35);
+            font-weight: 400;
+        }
+
+        /* Полоса пергамента для оружия или группы полей */
+        .parchment-strip {
+            background: linear-gradient(180deg, #ead7b5 0%, #f6ebd6 50%, #dfc89e 100%);
+            border: 1.5px solid #8a6626;
+            box-shadow: inset 0 0 12px rgba(92, 62, 24, 0.35), 0 2px 4px rgba(0, 0, 0, 0.5);
+            color: var(--ink-color);
+            border-radius: 5px;
+        }
+
+        /* Внутреннее поле на пергаментной полосе */
+        .parchment-subinput {
+            background: rgba(255, 250, 240, 0.55);
+            border: 1px solid #967234;
+            box-shadow: inset 0 1px 3px rgba(66, 44, 15, 0.25);
+            color: var(--ink-color);
+            font-weight: 700;
+            border-radius: 3px;
+            transition: all 0.15s ease;
+        }
+        .parchment-subinput:focus {
+            outline: none;
+            background: rgba(255, 253, 248, 0.9);
+            border-color: #5c3e12;
+            box-shadow: 0 0 5px rgba(138, 102, 38, 0.5);
+        }
+
+        /* Подчеркнутое поле на пергаменте */
+        .parchment-line-input {
+            background: transparent;
+            border: none;
+            border-bottom: 1.5px solid #8f6b2e;
+            color: var(--ink-color);
+            font-weight: 700;
+            padding: 1px 4px;
+            transition: border-color 0.15s;
+        }
+        .parchment-line-input:focus {
+            outline: none;
+            border-bottom-color: #3b2609;
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Шестиугольник для основных характеристик */
+        .hex-wrapper {
+            position: relative;
+            width: 48px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.8));
+        }
+        .hex-bg {
+            position: absolute;
+            inset: 0;
+            background: var(--gold-mid);
+            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+        }
+        .hex-inner {
+            position: absolute;
+            inset: 2px;
+            background: linear-gradient(180deg, #f5e8cf 0%, #dfc79a 100%);
+            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+        }
+        .hex-input {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            border: none;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--ink-color);
+        }
+        .hex-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        /* Интерактивный ромб владения навыком */
+        .prof-diamond {
+            width: 16px;
+            height: 16px;
+            border: 1.5px solid var(--gold-bright);
+            transform: rotate(45deg);
+            background: rgba(20, 17, 14, 0.85);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .prof-diamond:hover {
+            box-shadow: 0 0 6px var(--gold-bright);
+            transform: rotate(45deg) scale(1.1);
+        }
+        .prof-diamond.active {
+            background: radial-gradient(circle, #fff3c4 0%, #d4a238 65%, #8a5e14 100%);
+            box-shadow: 0 0 8px rgba(243, 210, 133, 0.85);
+        }
+
+        /* Интерактивные слоты Привала и Лагеря */
+        .rest-slot {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+        .rest-slot.checked::after {
+            content: "✕";
+            position: absolute;
+            color: #9e1b1b;
+            font-size: 18px;
+            font-weight: 900;
+            line-height: 1;
+            text-shadow: 0 0 2px rgba(255, 235, 200, 0.8);
+            pointer-events: none;
+        }
+
+        /* Линованный пергамент для списков (Способности / Экипировка) */
+        .lined-parchment {
+            background: linear-gradient(180deg, #efe0c4 0%, #f6ead4 50%, #e5d0a8 100%);
+            border: 1.5px solid #8a6626;
+            border-radius: 4px;
+            box-shadow: inset 0 0 12px rgba(84, 56, 20, 0.3);
+        }
+        .lined-row {
+            border-bottom: 1px solid rgba(138, 102, 38, 0.45);
+            height: 23px;
+            display: flex;
+            align-items: center;
+        }
+        .lined-row:last-child {
+            border-bottom: none;
+        }
+        .lined-row input {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            border: none;
+            padding: 0 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--ink-color);
+        }
+        .lined-row input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.38);
+        }
+
+        /* Стили для печати */
+        @media print {
+            body {
+                background: #fff !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .sheet-wrapper {
+                box-shadow: none !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                border: 2px solid #8a6626 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-10">
+
+    <!-- Верхняя панель инструментов (скрывается при печати) -->
+    <header class="no-print sticky top-0 z-50 bg-[#14110e]/95 backdrop-blur-md border-b border-[#8a6626] shadow-xl px-3 py-2.5">
+        <div class="max-w-[1140px] mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <svg class="w-6 h-6 text-[#f3d285]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+                <span class="fantasy-title font-bold text-[#f3d285] text-sm sm:text-base">Архив Героя</span>
+                <span id="save-status" class="text-xs text-emerald-400/90 bg-emerald-950/60 border border-emerald-700/50 px-2 py-0.5 rounded-full transition-opacity duration-300">
+                    ✓ Сохранено
+                </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+                <button onclick="exportJSON()" class="px-3 py-1.5 rounded bg-gradient-to-b from-[#3d2e18] to-[#241b0e] hover:from-[#523e21] hover:to-[#332614] text-[#f3d285] border border-[#c59b43] shadow transition flex items-center gap-1.5 cursor-pointer" title="Скачать файл персонажа в формате JSON">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Экспорт JSON</span>
+                </button>
+
+                <label class="px-3 py-1.5 rounded bg-gradient-to-b from-[#3d2e18] to-[#241b0e] hover:from-[#523e21] hover:to-[#332614] text-[#f3d285] border border-[#c59b43] shadow transition flex items-center gap-1.5 cursor-pointer" title="Загрузить ранее сохранённый JSON">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>Импорт JSON</span>
+                    <input type="file" id="import-file" accept=".json" class="hidden" onchange="importJSON(event)">
+                </label>
+
+                <button onclick="window.print()" class="px-3 py-1.5 rounded bg-gradient-to-b from-[#2a2520] to-[#191613] hover:from-[#3a332c] hover:to-[#24201c] text-[#e6d1aa] border border-[#8a6626] shadow transition flex items-center gap-1.5 cursor-pointer" title="Распечатать или сохранить в PDF">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    <span class="hidden sm:inline">Печать</span>
+                </button>
+
+                <button onclick="openResetModal()" class="px-3 py-1.5 rounded bg-gradient-to-b from-[#4a1818] to-[#2b0d0d] hover:from-[#632020] hover:to-[#3b1212] text-red-200 border border-red-800/80 shadow transition flex items-center gap-1.5 cursor-pointer" title="Очистить все поля листа">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    <span class="hidden sm:inline">Очистить</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Модальное окно подтверждения очистки (вместо запрещенного confirm) -->
+    <div id="reset-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="ornate-box max-w-md w-full p-6 text-center space-y-4">
+            <h3 class="fantasy-title text-xl font-bold text-[#f3d285]">Очистить лист персонажа?</h3>
+            <p class="text-sm text-[#e6d1aa]">Все введённые характеристики, снаряжение и заметки будут безвозвратно удалены из памяти браузера.</p>
+            <div class="flex justify-center gap-3 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded bg-[#2a241e] hover:bg-[#3b322a] text-[#e6d1aa] border border-[#8a6626] cursor-pointer">Отмена</button>
+                <button onclick="confirmReset()" class="px-4 py-2 rounded bg-[#6b1d1d] hover:bg-[#872424] text-white border border-red-400 font-bold cursor-pointer">Да, очистить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden bg-[#231c14] border border-[#f3d285] text-[#f3d285] px-4 py-2.5 rounded-lg shadow-2xl text-sm font-bold"></div>
+
+    <!-- КОНТЕЙНЕР ЛИСТА ПЕРСОНАЖА -->
+    <main class="max-w-[1100px] mx-auto mt-4 sm:mt-6 px-2 sm:px-4">
+        <form id="character-form" class="sheet-wrapper rounded-xl p-3 sm:p-5 space-y-3.5" onsubmit="return false;">
+
+            <!-- ==========================================
+                 1. ШАПКА ЛИСТА ПЕРСОНАЖА
+                 ========================================== -->
+            <section class="relative">
+                <!-- Заголовок с розой ветров -->
+                <div class="flex items-center gap-3 mb-2.5">
+                    <!-- Роза ветров SVG -->
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 flex-shrink-0 flex items-center justify-center">
+                        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+                            <circle cx="50" cy="50" r="36" fill="none" stroke="#c59b43" stroke-width="2"/>
+                            <circle cx="50" cy="50" r="30" fill="none" stroke="#8a6626" stroke-width="1" stroke-dasharray="3 3"/>
+                            <!-- Диагональные лучи -->
+                            <polygon points="50,50 24,24 44,50" fill="#8a6626"/>
+                            <polygon points="50,50 24,24 50,44" fill="#e5c171"/>
+                            <polygon points="50,50 76,24 56,50" fill="#e5c171"/>
+                            <polygon points="50,50 76,24 50,44" fill="#8a6626"/>
+                            <polygon points="50,50 76,76 50,56" fill="#8a6626"/>
+                            <polygon points="50,50 76,76 56,50" fill="#e5c171"/>
+                            <polygon points="50,50 24,76 44,50" fill="#e5c171"/>
+                            <polygon points="50,50 24,76 50,56" fill="#8a6626"/>
+                            <!-- Основные лучи (Север-Юг-Запад-Восток) -->
+                            <polygon points="50,4 42,42 50,50" fill="#f7dfa4"/>
+                            <polygon points="50,4 58,42 50,50" fill="#9e7429"/>
+                            <polygon points="50,96 58,58 50,50" fill="#f7dfa4"/>
+                            <polygon points="50,96 42,58 50,50" fill="#9e7429"/>
+                            <polygon points="4,50 42,58 50,50" fill="#f7dfa4"/>
+                            <polygon points="4,50 42,42 50,50" fill="#9e7429"/>
+                            <polygon points="96,50 58,42 50,50" fill="#f7dfa4"/>
+                            <polygon points="96,50 58,58 50,50" fill="#9e7429"/>
+                            <circle cx="50" cy="50" r="5" fill="#1c1916" stroke="#f3d285" stroke-width="2"/>
+                        </svg>
+                    </div>
+
+                    <div class="flex-1 bg-gradient-to-r from-[#1a1510] via-[#2e2315] to-[#1a1510] border-2 border-[#c59b43] rounded-md px-4 py-1.5 shadow-inner flex items-center justify-between">
+                        <h1 class="fantasy-title text-2xl sm:text-3xl md:text-4xl font-bold text-[#f3d285] tracking-wider">
+                            Лист Персонажа
+                        </h1>
+                        <!-- Декоративный меч справа в шапке -->
+                        <svg class="hidden md:block w-8 h-8 text-[#c59b43]/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Поля шапки: Имя, Класс / Уровень, Раса, Предыстория -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
+                    <!-- Имя -->
+                    <div class="md:col-span-6 parchment-strip px-2.5 py-1.5 flex items-center gap-2">
+                        <label for="char-name" class="font-bold text-sm sm:text-base whitespace-nowrap text-[#2b1c0e]">Имя:</label>
+                        <input id="char-name" name="char_name" type="text" class="parchment-line-input w-full text-base sm:text-lg" placeholder="Введите имя героя...">
+                    </div>
+                    <!-- Класс -->
+                    <div class="md:col-span-6 parchment-strip px-2.5 py-1.5 flex items-center gap-2">
+                        <label for="char-class" class="font-bold text-sm sm:text-base whitespace-nowrap text-[#2b1c0e]">Класс:</label>
+                        <input id="char-class" name="char_class" type="text" class="parchment-line-input w-full text-base sm:text-lg" placeholder="Воин, Следопыт, Чародей...">
+                    </div>
+
+                    <!-- Уровень -->
+                    <div class="md:col-span-3 parchment-strip px-2.5 py-1.5 flex items-center gap-2">
+                        <label for="char-level" class="font-bold text-sm sm:text-base whitespace-nowrap text-[#2b1c0e]">Уровень:</label>
+                        <input id="char-level" name="char_level" type="text" class="parchment-subinput w-full text-center text-base py-0.5" placeholder="1">
+                    </div>
+                    <!-- Раса -->
+                    <div class="md:col-span-4 parchment-strip px-2.5 py-1.5 flex items-center gap-2">
+                        <label for="char-race" class="font-bold text-sm sm:text-base whitespace-nowrap text-[#2b1c0e]">Раса:</label>
+                        <input id="char-race" name="char_race" type="text" class="parchment-line-input w-full text-base" placeholder="Человек, Эльф...">
+                    </div>
+                    <!-- Предыстория -->
+                    <div class="md:col-span-5 parchment-strip px-2.5 py-1.5 flex items-center gap-2">
+                        <label for="char-bg" class="font-bold text-sm sm:text-base whitespace-nowrap text-[#2b1c0e]">Предыстория:</label>
+                        <input id="char-bg" name="char_bg" type="text" class="parchment-line-input w-full text-base" placeholder="Странник, Наёмник...">
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 2, 3, 4, 5. ВЕРХНИЙ БЛОК: ХАРАКТЕРИСТИКИ, ЗАЩИТЫ, ЗДОРОВЬЕ И МОНЕТЫ
+                 ========================================== -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                
+                <!-- Левая + Центральная часть (7 колонок): Характеристики, Защиты и Монеты снизу -->
+                <div class="lg:col-span-7 flex flex-col justify-between gap-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1">
+                        
+                        <!-- 2. ХАРАКТЕРИСТИКИ -->
+                        <div class="ornate-box flex flex-col justify-between">
+                            <div class="section-banner text-sm sm:text-base">Характеристики</div>
+                            <div class="p-2.5 space-y-1.5 flex-1 flex flex-col justify-around">
+                                <!-- Сила -->
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <svg class="w-6 h-6 text-[#c5d4e6] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M18.5 7.5c-.83 0-1.5.67-1.5 1.5v1.26c-.6-.34-1.3-.56-2.06-.61L13.5 6.5c-.35-.77-1.15-1.22-1.99-1.12L7.5 5.86C6.65 5.96 6 6.68 6 7.54V14c0 2.76 2.24 5 5 5h4.5c2.49 0 4.5-2.01 4.5-4.5V9c0-.83-.67-1.5-1.5-1.5zm-7.5 8.5c-1.38 0-2.5-1.12-2.5-2.5 0-.89.47-1.66 1.17-2.1.24.94 1.09 1.6 2.08 1.6h1.25c.28 0 .5.22.5.5s-.22.5-.5.5h-1c-.55 0-1 .45-1 1s.45 1 1 1h1.5c1.1 0 2-.9 2-2v-.5c.83 0 1.5.67 1.5 1.5 0 1.38-1.12 2.5-2.5 2.5H11z"/></svg>
+                                        <span class="font-bold text-base text-[#f3e6cf]">Сила</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[#f3d285] font-bold">+</span>
+                                        <div class="hex-wrapper"><div class="hex-bg"></div><div class="hex-inner"></div><input type="text" name="stat_str" class="hex-input" placeholder="0"></div>
+                                    </div>
+                                </div>
+                                <!-- Живучесть -->
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <svg class="w-6 h-6 text-[#e6b8a2] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path fill="currentColor" fill-opacity="0.25" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/><polyline points="6 11 9.5 11 11 8 13 14 14.5 11 18 11" stroke="#1c1916" stroke-width="1.8"/></svg>
+                                        <span class="font-bold text-base text-[#f3e6cf]">Живучесть</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[#f3d285] font-bold">+</span>
+                                        <div class="hex-wrapper"><div class="hex-bg"></div><div class="hex-inner"></div><input type="text" name="stat_vit" class="hex-input" placeholder="0"></div>
+                                    </div>
+                                </div>
+                                <!-- Ловкость -->
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <svg class="w-6 h-6 text-[#e8d5b7] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><circle cx="15" cy="4.5" r="2"/><path d="M13.5 8.5l-3.2 1.2-2.3 3.3 1.7 1.1 1.6-2.2 2.1-.7-1.4 4.3-4.2 1.5.7 1.9 5.1-1.8 1.5-4.1 2.2 1.8.2 3.7h2l-.3-4.7-2.6-2.2.8-2.3 2.3 1.3 1-1.7-3.4-1.9c-.7-.4-1.6-.4-2.3-.1z"/></svg>
+                                        <span class="font-bold text-base text-[#f3e6cf]">Ловкость</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[#f3d285] font-bold">+</span>
+                                        <div class="hex-wrapper"><div class="hex-bg"></div><div class="hex-inner"></div><input type="text" name="stat_dex" class="hex-input" placeholder="0"></div>
+                                    </div>
+                                </div>
+                                <!-- Интеллект -->
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <svg class="w-6 h-6 text-[#93c5fd] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.5 2A4.5 4.5 0 0 0 5 6.5c0 .44.07.87.19 1.27A4.002 4.002 0 0 0 3 11.5c0 1.48.81 2.77 2 3.46V17a3 3 0 0 0 3 3h1.5V2z"/><path d="M14.5 2A4.5 4.5 0 0 1 19 6.5c0 .44-.07.87-.19 1.27A4.002 4.002 0 0 1 21 11.5c0 1.48-.81 2.77-2 3.46V17a3 3 0 0 1-3 3h-1.5V2z"/></svg>
+                                        <span class="font-bold text-base text-[#f3e6cf]">Интеллект</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[#f3d285] font-bold">+</span>
+                                        <div class="hex-wrapper"><div class="hex-bg"></div><div class="hex-inner"></div><input type="text" name="stat_int" class="hex-input" placeholder="0"></div>
+                                    </div>
+                                </div>
+                                <!-- Мудрость -->
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <svg class="w-6 h-6 text-[#a5b4fc] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+                                        <span class="font-bold text-base text-[#f3e6cf]">Мудрость</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[#f3d285] font-bold">+</span>
+                                        <div class="hex-wrapper"><div class="hex-bg"></div><div class="hex-inner"></div><input type="text" name="stat_wis" class="hex-input" placeholder="0"></div>
+                                    </div>
+                                </div>
+                                <!-- Харизма -->
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <svg class="w-6 h-6 text-[#93c5fd] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M4 18c0-2.76 2.24-5 5-5s5 2.24 5 5v1H4v-1zm9 0c0-1.48-.55-2.83-1.45-3.87.71-.7 1.67-1.13 2.75-1.13 2.21 0 4 1.79 4 4v2h-5.3v-1z"/></svg>
+                                        <span class="font-bold text-base text-[#f3e6cf]">Харизма</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[#f3d285] font-bold">+</span>
+                                        <div class="hex-wrapper"><div class="hex-bg"></div><div class="hex-inner"></div><input type="text" name="stat_cha" class="hex-input" placeholder="0"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. ЗАЩИТЫ -->
+                        <div class="ornate-box flex flex-col justify-between">
+                            <div class="section-banner text-sm sm:text-base">Защиты</div>
+                            <div class="p-2.5 space-y-2 flex-1 flex flex-col justify-between">
+                                <div class="space-y-1.5">
+                                    <!-- Стойкость -->
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2">
+                                            <svg class="w-6 h-6 text-[#60a5fa] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="2"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+                                            <span class="font-bold text-base text-[#f3e6cf]">Стойкость</span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="text-[#f3d285] font-bold">+</span>
+                                            <div class="hex-wrapper"><div class="hex-bg"></div><div class="hex-inner"></div><input type="text" name="def_fort" class="hex-input" placeholder="0"></div>
+                                        </div>
+                                    </div>
+                                    <!-- Уклонение -->
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2">
+                                            <svg class="w-6 h-6 text-[#cbd5e1] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><circle cx="15" cy="4.5" r="2"/><path d="M13 8l-3 1.5-2 3 1.5 1 1.5-2 2-.5-1.5 4-4 1.5.5 2 5-1.8 1.5-4 2 1.8v3.5h2v-4.5l-2.5-2.2.8-2.3 2.2 1.2 1-1.7-3.5-1.8c-.7-.3-1.8-.3-2.5.1z"/><path d="M3 10h4M2 13h4" stroke="currentColor" stroke-width="1.5"/></svg>
+                                            <span class="font-bold text-base text-[#f3e6cf]">Уклонение</span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="text-[#f3d285] font-bold">+</span>
+                                            <div class="hex-wrapper"><div class="hex-bg"></div><div class="hex-inner"></div><input type="text" name="def_reflex" class="hex-input" placeholder="0"></div>
+                                        </div>
+                                    </div>
+                                    <!-- Воля -->
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2">
+                                            <svg class="w-6 h-6 text-[#93c5fd] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.5 2A4.5 4.5 0 0 0 5 6.5c0 .44.07.87.19 1.27A4.002 4.002 0 0 0 3 11.5c0 1.48.81 2.77 2 3.46V17a3 3 0 0 0 3 3h1.5V2z"/><path d="M14.5 2A4.5 4.5 0 0 1 19 6.5c0 .44-.07.87-.19 1.27A4.002 4.002 0 0 1 21 11.5c0 1.48-.81 2.77-2 3.46V17a3 3 0 0 1-3 3h-1.5V2z"/></svg>
+                                            <span class="font-bold text-base text-[#f3e6cf]">Воля</span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="text-[#f3d285] font-bold">+</span>
+                                            <div class="hex-wrapper"><div class="hex-bg"></div><div class="hex-inner"></div><input type="text" name="def_will" class="hex-input" placeholder="0"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="border-t border-[#8a6626]/50 pt-2 space-y-2">
+                                    <!-- Скорость и Инициатива -->
+                                    <div class="flex items-center justify-between gap-1.5">
+                                        <div class="flex items-center gap-1">
+                                            <span class="text-xs sm:text-sm font-bold text-[#e6d1aa]">Скорость</span>
+                                            <input type="text" name="stat_speed" class="parchment-input w-11 h-7 text-center text-sm" placeholder="30">
+                                        </div>
+                                        <div class="flex items-center gap-1">
+                                            <span class="text-xs sm:text-sm font-bold text-[#e6d1aa]">Инициатива</span>
+                                            <input type="text" name="stat_init" class="parchment-input w-11 h-7 text-center text-sm" placeholder="+0">
+                                        </div>
+                                    </div>
+
+                                    <!-- БМ (бонус мастерства) -->
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label for="stat-prof" class="text-xs sm:text-sm font-bold text-[#e6d1aa]">БМ <span class="text-[11px] font-normal text-[#c5b08a]">(бонус мастерства)</span></label>
+                                        <input id="stat-prof" type="text" name="stat_prof" class="parchment-input w-14 h-7 text-center text-sm" placeholder="+2">
+                                    </div>
+
+                                    <!-- СЛ (сложность испытаний) -->
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label for="stat-dc" class="text-xs sm:text-sm font-bold text-[#e6d1aa]">СЛ <span class="text-[11px] font-normal text-[#c5b08a]">(сложность испытаний)</span></label>
+                                        <input id="stat-dc" type="text" name="stat_dc" class="parchment-input w-14 h-7 text-center text-sm" placeholder="12">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. БЛОК "МОНЕТЫ" -->
+                    <div class="ornate-box px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-bold text-sm sm:text-base text-[#f3d285] tracking-wide">Монеты:</span>
+                        
+                        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                            <!-- ММ (Медные) -->
+                            <div class="flex items-center gap-1.5">
+                                <svg class="w-6 h-6 flex-shrink-0" viewBox="0 0 24 24">
+                                    <ellipse cx="12" cy="15" rx="9" ry="4" fill="#7c3a1d" stroke="#3b1809" stroke-width="1.2"/>
+                                    <ellipse cx="12" cy="12" rx="9" ry="4" fill="#a8522b" stroke="#3b1809" stroke-width="1.2"/>
+                                    <ellipse cx="12" cy="9" rx="9" ry="4" fill="#d47346" stroke="#4f220e" stroke-width="1.2"/>
+                                </svg>
+                                <span class="font-bold text-sm text-[#e6d1aa]">ММ</span>
+                                <input type="text" name="coin_cp" class="parchment-input w-14 sm:w-16 h-7 text-center text-sm" placeholder="0">
+                            </div>
+
+                            <!-- СМ (Серебряные) -->
+                            <div class="flex items-center gap-1.5">
+                                <svg class="w-6 h-6 flex-shrink-0" viewBox="0 0 24 24">
+                                    <ellipse cx="12" cy="15" rx="9" ry="4" fill="#64748b" stroke="#1e293b" stroke-width="1.2"/>
+                                    <ellipse cx="12" cy="12" rx="9" ry="4" fill="#94a3b8" stroke="#1e293b" stroke-width="1.2"/>
+                                    <ellipse cx="12" cy="9" rx="9" ry="4" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>
+                                </svg>
+                                <span class="font-bold text-sm text-[#e6d1aa]">СМ</span>
+                                <input type="text" name="coin_sp" class="parchment-input w-14 sm:w-16 h-7 text-center text-sm" placeholder="0">
+                            </div>
+
+                            <!-- ЗМ (Золотые) -->
+                            <div class="flex items-center gap-1.5">
+                                <svg class="w-6 h-6 flex-shrink-0" viewBox="0 0 24 24">
+                                    <ellipse cx="12" cy="15" rx="9" ry="4" fill="#9a6b15" stroke="#422b05" stroke-width="1.2"/>
+                                    <ellipse cx="12" cy="12" rx="9" ry="4" fill="#ca9324" stroke="#422b05" stroke-width="1.2"/>
+                                    <ellipse cx="12" cy="9" rx="9" ry="4" fill="#f6cf65" stroke="#5e3e08" stroke-width="1.2"/>
+                                </svg>
+                                <span class="font-bold text-sm text-[#e6d1aa]">ЗМ</span>
+                                <input type="text" name="coin_gp" class="parchment-input w-14 sm:w-16 h-7 text-center text-sm" placeholder="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Правая часть (5 колонок): ЗДОРОВЬЕ, Смерть/Благословение, Привал и Лагерь -->
+                <div class="lg:col-span-5 flex flex-col justify-between gap-2.5">
+                    
+                    <!-- ЗДОРОВЬЕ -->
+                    <div class="ornate-box">
+                        <div class="section-banner text-sm sm:text-base">Здоровье</div>
+                        <div class="p-2.5 space-y-2">
+                            <div class="flex items-center gap-3">
+                                <!-- Иконка сердца с пульсом -->
+                                <div class="w-12 h-12 flex-shrink-0 flex items-center justify-center">
+                                    <svg viewBox="0 0 48 48" class="w-full h-full drop-shadow">
+                                        <path d="M24 42s-16-9.8-16-22.5C8 12.6 13.4 8 19.5 8c3.4 0 6.5 1.6 8.5 4.1C30 9.6 33.1 8 36.5 8 42.6 8 48 12.6 48 19.5 48 32.2 32 42 32 42" transform="translate(-4,0)" fill="#b91c1c" stroke="#f87171" stroke-width="1.5"/>
+                                        <polyline points="6 23 15 23 18 15 22 31 26 19 29 23 42 23" fill="none" stroke="#181210" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <label for="hp-max" class="block text-xs sm:text-sm font-bold text-[#e6d1aa] mb-1">Максимальное здоровье</label>
+                                    <input id="hp-max" type="text" name="hp_max" class="parchment-input w-full h-8 px-2.5 text-center text-base" placeholder="Макс. ОЗ / Текущие">
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2 pt-0.5">
+                                <label for="hp-wounded" class="font-bold text-sm sm:text-base text-[#f3e6cf]">Ранен</label>
+                                <input id="hp-wounded" type="text" name="hp_wounded" class="parchment-input w-36 sm:w-44 h-7 px-2 text-center text-sm" placeholder="Состояние / Раны">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Карточки Смерти (Жнец) и Воскрешения (Ангел) -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <!-- Карточка Смерти / Жнец -->
+                        <div class="ornate-box p-2 flex flex-col justify-between min-h-[104px] bg-gradient-to-b from-[#1e242b] to-[#111317] relative overflow-hidden">
+                            <div class="flex items-center justify-between z-10">
+                                <span class="text-[11px] uppercase tracking-wider font-bold text-slate-300/90">Смерть</span>
+                            </div>
+                            <!-- Тематическая SVG-иллюстрация Жнеца с косой -->
+                            <svg class="w-16 h-16 mx-auto text-slate-300/80 my-0.5" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6">
+                                <!-- Коса -->
+                                <path d="M12 12 C28 4, 48 8, 56 18 C44 14, 28 14, 15 20 Z" fill="#94a3b8" fill-opacity="0.35"/>
+                                <line x1="15" y1="12" x2="22" y2="58" stroke="#c59b43" stroke-width="2.2"/>
+                                <!-- Капюшон и плащ Жнеца -->
+                                <path d="M36 16 C28 16, 24 24, 22 56 L50 56 C48 24, 44 16, 36 16 Z" fill="#0f172a" stroke="#94a3b8"/>
+                                <ellipse cx="36" cy="25" rx="5" ry="6.5" fill="#020617"/>
+                                <circle cx="34.2" cy="24" r="0.9" fill="#ef4444"/>
+                                <circle cx="37.8" cy="24" r="0.9" fill="#ef4444"/>
+                            </svg>
+                            <div class="flex justify-end z-10">
+                                <input type="text" name="death_saves" aria-label="Спасброски от смерти" class="parchment-input w-20 h-7 text-center text-sm" placeholder="0 / 3">
+                            </div>
+                        </div>
+
+                        <!-- Карточка Благословения / Ангел -->
+                        <div class="ornate-box p-2 flex flex-col justify-between min-h-[104px] bg-gradient-to-b from-[#3d2d14] to-[#1a140b] relative overflow-hidden">
+                            <div class="flex items-center justify-between z-10">
+                                <span class="text-[11px] uppercase tracking-wider font-bold text-[#f3d285]">Успехи / Дар</span>
+                            </div>
+                            <!-- Тематическая SVG-иллюстрация Ангела с крыльями -->
+                            <svg class="w-16 h-16 mx-auto text-[#f3d285] my-0.5" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <!-- Нимб -->
+                                <ellipse cx="32" cy="12" rx="6" ry="2" stroke="#fef08a"/>
+                                <!-- Крылья -->
+                                <path d="M27 24 C16 14, 6 18, 8 30 C12 34, 20 32, 26 32" fill="#f3d285" fill-opacity="0.25"/>
+                                <path d="M37 24 C48 14, 58 18, 56 30 C52 34, 44 32, 38 32" fill="#f3d285" fill-opacity="0.25"/>
+                                <!-- Силуэт -->
+                                <circle cx="32" cy="19" r="3.5" fill="#fef3c7"/>
+                                <path d="M26 25 L38 25 L41 54 L23 54 Z" fill="#fef3c7" fill-opacity="0.3"/>
+                            </svg>
+                            <div class="flex justify-end z-10">
+                                <input type="text" name="life_saves" aria-label="Успехи спасения" class="parchment-input w-20 h-7 text-center text-sm" placeholder="0 / 3">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Привал (3 слота) и Лагерь (1 слот) -->
+                    <div class="grid grid-cols-12 gap-2.5">
+                        <!-- Привал -->
+                        <div class="col-span-7 ornate-box p-2 flex items-center gap-2">
+                            <!-- Костер SVG -->
+                            <svg class="w-9 h-9 flex-shrink-0" viewBox="0 0 36 36">
+                                <path d="M18 4 C14 11, 9 15, 11 23 C12 26, 15 28, 18 28 C22 28, 25 25, 25 21 C25 15, 20 11, 18 4 Z" fill="#ea580c"/>
+                                <path d="M18 11 C16 16, 14 19, 15 24 C16 26, 17 27, 18 27 C20 27, 21 25, 21 22 C21 18, 19 15, 18 11 Z" fill="#facc15"/>
+                                <rect x="7" y="27" width="22" height="3.5" rx="1.5" transform="rotate(14 18 28)" fill="#78350f"/>
+                                <rect x="7" y="27" width="22" height="3.5" rx="1.5" transform="rotate(-14 18 28)" fill="#92400e"/>
+                            </svg>
+                            <div class="flex-1 flex flex-col items-center">
+                                <span class="font-bold text-sm text-[#f3e6cf] mb-1">Привал</span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" data-rest="short_1" onclick="toggleRestSlot(this)" class="parchment-input rest-slot" title="Отметить привал 1"></button>
+                                    <button type="button" data-rest="short_2" onclick="toggleRestSlot(this)" class="parchment-input rest-slot" title="Отметить привал 2"></button>
+                                    <button type="button" data-rest="short_3" onclick="toggleRestSlot(this)" class="parchment-input rest-slot" title="Отметить привал 3"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Лагерь -->
+                        <div class="col-span-5 ornate-box p-2 flex items-center gap-2">
+                            <!-- Шатер SVG -->
+                            <svg class="w-9 h-9 flex-shrink-0" viewBox="0 0 36 36">
+                                <polygon points="18,6 4,29 32,29" fill="#b48a55" stroke="#5c3e18" stroke-width="1.5"/>
+                                <polygon points="18,6 13,29 23,29" fill="#3b260e"/>
+                                <line x1="18" y1="4" x2="18" y2="29" stroke="#f3d285" stroke-width="1.2"/>
+                            </svg>
+                            <div class="flex-1 flex flex-col items-center">
+                                <span class="font-bold text-sm text-[#f3e6cf] mb-1">Лагерь</span>
+                                <button type="button" data-rest="long_1" onclick="toggleRestSlot(this)" class="parchment-input rest-slot" title="Отметить долгий отдых в лагере"></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 6. БЛОК "ОРУЖИЕ" (3 строки)
+                 ========================================== -->
+            <section class="ornate-box">
+                <div class="section-banner text-sm sm:text-base">Оружие</div>
+                <div class="p-2.5 space-y-2">
+
+                    <!-- Строка 1: Меч -->
+                    <div class="parchment-strip px-2.5 py-1.5 grid grid-cols-1 md:grid-cols-12 items-center gap-2">
+                        <div class="md:col-span-6 flex items-center gap-2">
+                            <!-- Иконка меча -->
+                            <svg class="w-8 h-8 flex-shrink-0 text-[#3b2914]" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6">
+                                <path d="M29 5 L31 7 L14 24 L11 25 L12 22 Z" fill="#cbd5e1" stroke="#334155"/>
+                                <line x1="9" y1="20" x2="16" y2="27" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+                                <line x1="12" y1="24" x2="6" y2="30" stroke="#451a03" stroke-width="2.5"/>
+                                <circle cx="5.5" cy="30.5" r="2" fill="#d97706"/>
+                            </svg>
+                            <label class="font-bold text-sm whitespace-nowrap">Название:</label>
+                            <input type="text" name="wpn1_name" class="parchment-line-input w-full text-sm sm:text-base" placeholder="Длинный меч...">
+                        </div>
+
+                        <div class="md:col-span-6 grid grid-cols-3 gap-2 items-center">
+                            <!-- Точность -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-[11px] font-bold leading-none mb-1">Точность</span>
+                                <div class="flex items-center gap-1 w-full justify-center">
+                                    <svg class="w-4 h-4 text-[#2b1c0e] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
+                                    <input type="text" name="wpn1_acc" class="parchment-subinput w-12 h-6 text-center text-xs sm:text-sm" placeholder="+0">
+                                </div>
+                            </div>
+                            <!-- Дальность [ ] / [ ] -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-[11px] font-bold leading-none mb-1">Дальность</span>
+                                <div class="flex items-center gap-1">
+                                    <input type="text" name="wpn1_rng1" class="parchment-subinput w-9 sm:w-10 h-6 text-center text-xs" placeholder="5">
+                                    <span class="font-bold text-sm">/</span>
+                                    <input type="text" name="wpn1_rng2" class="parchment-subinput w-9 sm:w-10 h-6 text-center text-xs" placeholder="—">
+                                </div>
+                            </div>
+                            <!-- Урон -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-[11px] font-bold leading-none mb-1">Урон</span>
+                                <input type="text" name="wpn1_dmg" class="parchment-subinput w-full max-w-[95px] h-6 text-center text-xs sm:text-sm" placeholder="1к8+3">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Строка 2: Лук -->
+                    <div class="parchment-strip px-2.5 py-1.5 grid grid-cols-1 md:grid-cols-12 items-center gap-2">
+                        <div class="md:col-span-6 flex items-center gap-2">
+                            <!-- Иконка лука -->
+                            <svg class="w-8 h-8 flex-shrink-0 text-[#451a03]" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M8 6 C24 8, 28 12, 30 28" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+                                <line x1="8" y1="6" x2="30" y2="28" stroke="#475569" stroke-width="1"/>
+                                <line x1="7" y1="29" x2="29" y2="7" stroke="#92400e" stroke-width="1.5"/>
+                                <polygon points="29,7 24,8 28,12" fill="#334155"/>
+                            </svg>
+                            <label class="font-bold text-sm whitespace-nowrap">Название:</label>
+                            <input type="text" name="wpn2_name" class="parchment-line-input w-full text-sm sm:text-base" placeholder="Длинный лук...">
+                        </div>
+
+                        <div class="md:col-span-6 grid grid-cols-3 gap-2 items-center">
+                            <div class="flex flex-col items-center">
+                                <span class="text-[11px] font-bold leading-none mb-1">Точность</span>
+                                <div class="flex items-center gap-1 w-full justify-center">
+                                    <svg class="w-4 h-4 text-[#2b1c0e] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
+                                    <input type="text" name="wpn2_acc" class="parchment-subinput w-12 h-6 text-center text-xs sm:text-sm" placeholder="+0">
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="text-[11px] font-bold leading-none mb-1">Дальность</span>
+                                <div class="flex items-center gap-1">
+                                    <input type="text" name="wpn2_rng1" class="parchment-subinput w-9 sm:w-10 h-6 text-center text-xs" placeholder="80">
+                                    <span class="font-bold text-sm">/</span>
+                                    <input type="text" name="wpn2_rng2" class="parchment-subinput w-9 sm:w-10 h-6 text-center text-xs" placeholder="320">
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="text-[11px] font-bold leading-none mb-1">Урон</span>
+                                <input type="text" name="wpn2_dmg" class="parchment-subinput w-full max-w-[95px] h-6 text-center text-xs sm:text-sm" placeholder="1к8+2">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Строка 3: Посох / Жезл -->
+                    <div class="parchment-strip px-2.5 py-1.5 grid grid-cols-1 md:grid-cols-12 items-center gap-2">
+                        <div class="md:col-span-6 flex items-center gap-2">
+                            <!-- Иконка посоха с кристаллом -->
+                            <svg class="w-8 h-8 flex-shrink-0" viewBox="0 0 36 36" fill="none">
+                                <line x1="6" y1="30" x2="26" y2="10" stroke="#5c3e18" stroke-width="2.8" stroke-linecap="round"/>
+                                <circle cx="28" cy="8" r="4.5" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.2"/>
+                                <circle cx="27" cy="7" r="1.5" fill="#bfdbfe"/>
+                            </svg>
+                            <label class="font-bold text-sm whitespace-nowrap">Название:</label>
+                            <input type="text" name="wpn3_name" class="parchment-line-input w-full text-sm sm:text-base" placeholder="Магический посох...">
+                        </div>
+
+                        <div class="md:col-span-6 grid grid-cols-3 gap-2 items-center">
+                            <div class="flex flex-col items-center">
+                                <span class="text-[11px] font-bold leading-none mb-1">Точность</span>
+                                <div class="flex items-center gap-1 w-full justify-center">
+                                    <svg class="w-4 h-4 text-[#2b1c0e] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
+                                    <input type="text" name="wpn3_acc" class="parchment-subinput w-12 h-6 text-center text-xs sm:text-sm" placeholder="+0">
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="text-[11px] font-bold leading-none mb-1">Дальность</span>
+                                <div class="flex items-center gap-1">
+                                    <input type="text" name="wpn3_rng1" class="parchment-subinput w-9 sm:w-10 h-6 text-center text-xs" placeholder="60">
+                                    <span class="font-bold text-sm">/</span>
+                                    <input type="text" name="wpn3_rng2" class="parchment-subinput w-9 sm:w-10 h-6 text-center text-xs" placeholder="120">
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="text-[11px] font-bold leading-none mb-1">Урон</span>
+                                <input type="text" name="wpn3_dmg" class="parchment-subinput w-full max-w-[95px] h-6 text-center text-xs sm:text-sm" placeholder="1к10">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 7. НИЖНЯЯ ЧАСТЬ ИЗ 3 КОЛОНОК
+                 ========================================== -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+
+                <!-- ЛЕВАЯ КОЛОНКА (4 cols): НАВЫКИ + СОПРОТИВЛЕНИЯ -->
+                <div class="lg:col-span-4 flex flex-col justify-between gap-3">
+                    
+                    <!-- НАВЫКИ -->
+                    <div class="ornate-box flex-1 flex flex-col">
+                        <div class="section-banner text-sm sm:text-base">Навыки</div>
+                        <div class="p-2.5 flex-1 flex flex-col justify-between">
+                            <!-- Заголовки таблицы навыков -->
+                            <div class="grid grid-cols-12 text-xs font-bold text-[#c59b43] border-b border-[#8a6626]/60 pb-1 mb-1">
+                                <div class="col-span-7">Навык</div>
+                                <div class="col-span-3 text-center">Бонус</div>
+                                <div class="col-span-2 text-center">Влад.</div>
+                            </div>
+
+                            <!-- Контейнер строк навыков (генерируется скриптом для чистоты кода) -->
+                            <div id="skills-container" class="space-y-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- СОПРОТИВЛЕНИЯ -->
+                    <div class="ornate-box">
+                        <div class="section-banner text-sm sm:text-base">Сопротивления</div>
+                        <div class="p-2.5 space-y-2">
+                            <!-- Огонь -->
+                            <div class="flex items-center gap-2.5">
+                                <svg class="w-6 h-6 flex-shrink-0 text-orange-500" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2c0 0-6 5.686-6 11a6 6 0 0 0 12 0c0-5.314-6-11-6-11zm0 15a2.5 2.5 0 0 1-2.5-2.5c0-1.8 2.5-4.5 2.5-4.5s2.5 2.7 2.5 4.5A2.5 2.5 0 0 1 12 17z"/>
+                                </svg>
+                                <input type="text" name="res_fire" aria-label="Сопротивление огню" class="parchment-input w-full h-7 px-2.5 text-sm" placeholder="Огонь...">
+                            </div>
+
+                            <!-- Холод (снежинка) -->
+                            <div class="flex items-center gap-2.5">
+                                <svg class="w-6 h-6 flex-shrink-0 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                    <line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/>
+                                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/>
+                                    <polyline points="9 4 12 7 15 4"/><polyline points="9 20 12 17 15 20"/>
+                                </svg>
+                                <input type="text" name="res_cold" aria-label="Сопротивление холоду" class="parchment-input w-full h-7 px-2.5 text-sm" placeholder="Холод...">
+                            </div>
+
+                            <!-- Некротика / Яд (череп) -->
+                            <div class="flex items-center gap-2.5">
+                                <svg class="w-6 h-6 flex-shrink-0 text-slate-300" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2a8 8 0 0 0-8 8c0 3.1 1.76 5.79 4.35 7.12V20a1 1 0 0 0 1 1h5.3a1 1 0 0 0 1-1v-2.88A7.99 7.99 0 0 0 20 10a8 8 0 0 0-8-8zm-2.5 10a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/>
+                                </svg>
+                                <input type="text" name="res_necrotic" aria-label="Сопротивление некротике и яду" class="parchment-input w-full h-7 px-2.5 text-sm" placeholder="Некротика / Яд...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ЦЕНТРАЛЬНАЯ КОЛОНКА (4 cols): СПОСОБНОСТИ И ЗАКЛИНАНИЯ + ПОЯС СНАРЯЖЕНИЯ -->
+                <div class="lg:col-span-4 flex flex-col justify-between gap-3">
+                    
+                    <!-- СПОСОБНОСТИ И ЗАКЛИНАНИЯ -->
+                    <div class="ornate-box flex-1 flex flex-col">
+                        <div class="section-banner text-sm sm:text-base">Способности и заклинания</div>
+                        <div class="p-2.5 flex-1 flex">
+                            <!-- Нумерация 1-10 слева -->
+                            <div class="flex flex-col text-xs font-bold text-[#f3d285] pr-1.5 select-none">
+                                <div class="h-[23px] flex items-center justify-end">1</div>
+                                <div class="h-[23px] flex items-center justify-end">2</div>
+                                <div class="h-[23px] flex items-center justify-end">3</div>
+                                <div class="h-[23px] flex items-center justify-end">4</div>
+                                <div class="h-[23px] flex items-center justify-end">5</div>
+                                <div class="h-[23px] flex items-center justify-end">6</div>
+                                <div class="h-[23px] flex items-center justify-end">7</div>
+                                <div class="h-[23px] flex items-center justify-end">8</div>
+                                <div class="h-[23px] flex items-center justify-end">9</div>
+                                <div class="h-[23px] flex items-center justify-end">10</div>
+                            </div>
+                            <!-- 18 редактируемых строк на пергаменте -->
+                            <div id="abilities-lines" class="lined-parchment flex-1 overflow-hidden"></div>
+                        </div>
+                    </div>
+
+                    <!-- ПОЯС СНАРЯЖЕНИЯ -->
+                    <div class="ornate-box">
+                        <div class="section-banner text-sm sm:text-base">Пояс снаряжения</div>
+                        <div class="p-2.5 flex items-center gap-3">
+                            <!-- Иконка кожаного мешочка -->
+                            <svg class="w-14 h-16 flex-shrink-0 drop-shadow" viewBox="0 0 64 72">
+                                <path d="M24 14 L20 6 L30 10 L34 5 L42 12 L38 16 Z" fill="#855828" stroke="#3b230b" stroke-width="1.5"/>
+                                <path d="M22 18 C10 26, 8 54, 16 62 C22 68, 42 68, 48 62 C56 54, 54 26, 42 18 Z" fill="#6e4720" stroke="#2e1a07" stroke-width="2"/>
+                                <path d="M21 18 Q32 22 43 18" fill="none" stroke="#d9a04e" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M26 20 L22 32 M36 20 L40 31" stroke="#d9a04e" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                            <div class="flex-1 space-y-1.5">
+                                <input type="text" name="belt_1" aria-label="Слот пояса 1" class="parchment-input w-full h-7 px-2 text-sm" placeholder="Зелье лечения...">
+                                <input type="text" name="belt_2" aria-label="Слот пояса 2" class="parchment-input w-full h-7 px-2 text-sm" placeholder="Факел / Свиток...">
+                                <input type="text" name="belt_3" aria-label="Слот пояса 3" class="parchment-input w-full h-7 px-2 text-sm" placeholder="Слот пояса 3...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ПРАВАЯ КОЛОНКА (4 cols): ДОСПЕХ + ЭКИПИРОВКА + ОЧКИ СПОСОБНОСТЕЙ -->
+                <div class="lg:col-span-4 flex flex-col justify-between gap-3">
+                    
+                    <!-- ДОСПЕХ -->
+                    <div class="ornate-box">
+                        <div class="section-banner text-sm sm:text-base">Доспех</div>
+                        <div class="p-2.5 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <label for="armor-name" class="text-xs sm:text-sm font-bold text-[#e6d1aa] whitespace-nowrap">Название:</label>
+                                <input id="armor-name" type="text" name="armor_name" class="parchment-input w-full h-7 px-2 text-sm" placeholder="Кольчуга...">
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <label for="armor-cat" class="text-xs sm:text-sm font-bold text-[#e6d1aa] whitespace-nowrap">Категория доспеха:</label>
+                                <input id="armor-cat" type="text" name="armor_cat" class="parchment-input w-full h-7 px-2 text-sm" placeholder="Средний">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 pt-0.5">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <label for="armor-ac" class="text-xs sm:text-sm font-bold text-[#f3e6cf]">КД</label>
+                                    <input id="armor-ac" type="text" name="armor_ac" class="parchment-input w-16 h-7 text-center text-sm" placeholder="15">
+                                </div>
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <label for="armor-barrier" class="text-xs sm:text-sm font-bold text-[#f3e6cf]">Барьер</label>
+                                    <input id="armor-barrier" type="text" name="armor_barrier" class="parchment-input w-16 h-7 text-center text-sm" placeholder="0">
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <label for="armor-dr" class="text-xs sm:text-sm font-bold text-[#e6d1aa] whitespace-nowrap">Броня:</label>
+                                <input id="armor-dr" type="text" name="armor_dr" class="parchment-input w-full h-7 px-2 text-sm" placeholder="Поглощение / Свойства...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ЭКИПИРОВКА (10 пронумерованных строк) -->
+                    <div class="ornate-box flex-1 flex flex-col">
+                        <div class="section-banner text-sm sm:text-base">Экипировка</div>
+                        <div class="p-2.5 flex-1 flex">
+                            <div class="flex flex-col justify-between text-xs font-bold text-[#f3d285] pr-1.5 select-none">
+                                <div class="h-[23px] flex items-center justify-end">1</div>
+                                <div class="h-[23px] flex items-center justify-end">2</div>
+                                <div class="h-[23px] flex items-center justify-end">3</div>
+                                <div class="h-[23px] flex items-center justify-end">4</div>
+                                <div class="h-[23px] flex items-center justify-end">5</div>
+                                <div class="h-[23px] flex items-center justify-end">6</div>
+                                <div class="h-[23px] flex items-center justify-end">7</div>
+                                <div class="h-[23px] flex items-center justify-end">8</div>
+                                <div class="h-[23px] flex items-center justify-end">9</div>
+                                <div class="h-[23px] flex items-center justify-end">10</div>
+                            </div>
+                            <div id="equipment-lines" class="lined-parchment flex-1 overflow-hidden"></div>
+                        </div>
+                    </div>
+
+                    <!-- ОЧКИ СПОСОБНОСТЕЙ -->
+                    <div class="ornate-box">
+                        <div class="section-banner text-sm sm:text-base">Очки способностей</div>
+                        <div class="p-3 flex items-center justify-center gap-2 sm:gap-3">
+                            <label for="sp-max" class="text-xs sm:text-sm font-bold text-[#f3e6cf]">Максимум:</label>
+                            <input id="sp-max" type="text" name="sp_max" class="parchment-input w-12 sm:w-14 h-8 text-center text-base" placeholder="0">
+                            <span class="text-lg font-bold text-[#c59b43]">/</span>
+                            <label for="sp-cur" class="text-xs sm:text-sm font-bold text-[#f3e6cf]">Остаток:</label>
+                            <input id="sp-cur" type="text" name="sp_cur" class="parchment-input w-12 sm:w-14 h-8 text-center text-base" placeholder="0">
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </form>
+    </main>
+
+    <script>
+        // Ключ хранения в localStorage
+        const STORAGE_KEY = 'fantasy_rpg_character_sheet_v1';
+
+        // Точный список навыков с изображения
+        const SKILLS_LIST = [
+            { id: 'athletics', name: 'Атлетика', attr: '(сил)' },
+            { id: 'acrobatics', name: 'Проворность', attr: '(лов)' },
+            { id: 'stealth', name: 'Скрытность', attr: '(лов)' },
+            { id: 'navigation', name: 'Навигация*', attr: '(муд)' },
+            { id: 'arcana', name: 'Магия', attr: '(инт)' },
+            { id: 'nature', name: 'Природа', attr: '(муд)' },
+            { id: 'leadership', name: 'Лидерство', attr: '(хар)' },
+            { id: 'deception', name: 'Обман', attr: '(хар)' },
+            { id: 'intimidation', name: 'Запугивание', attr: '(хар)' },
+            { id: 'persuasion', name: 'Убеждение', attr: '(хар)' },
+            { id: 'craft', name: 'Ремесло', attr: '(???)', dividerAfter: true },
+            { id: 'perception', name: 'Внимание', attr: '(муд)' },
+            { id: 'survival', name: 'Выживание', attr: '(муд)' },
+            { id: 'medicine', name: 'Медицина', attr: '(муд)' },
+            { id: 'insight', name: 'Проницательность', attr: '(муд)' },
+            { id: 'religion', name: 'Религия', attr: '(муд)' },
+            { id: 'healing', name: 'Целительство', attr: '(муд)' }
+        ];
+
+        // Инициализация динамических списков (Навыки, Способности, Экипировка)
+        function buildDynamicSections() {
+            // 1. Генерация списка навыков
+            const skillsContainer = document.getElementById('skills-container');
+            SKILLS_LIST.forEach(skill => {
+                const row = document.createElement('div');
+                row.className = 'grid grid-cols-12 items-center gap-1 py-0.5';
+                row.innerHTML = `
+                    <div class="col-span-7 text-xs sm:text-[13px] font-bold text-[#f0e4ce] truncate" title="${skill.name} ${skill.attr}">
+                        ${skill.name} <span class="text-[#b8a27e] font-normal">${skill.attr}</span>
+                    </div>
+                    <div class="col-span-3 flex justify-center">
+                        <input type="text" name="skill_bonus_${skill.id}" aria-label="Бонус: ${skill.name}" class="parchment-input w-12 h-5 text-center text-xs" placeholder="+0">
+                    </div>
+                    <div class="col-span-2 flex justify-center">
+                        <button type="button" data-prof="${skill.id}" onclick="toggleProficiency(this)" aria-label="Владение: ${skill.name}" class="prof-diamond" title="Нажмите, чтобы отметить владение"></button>
+                    </div>
+                `;
+                skillsContainer.appendChild(row);
+
+                if (skill.dividerAfter) {
+                    const div = document.createElement('div');
+                    div.className = 'border-t border-[#8a6626]/60 my-1.5';
+                    skillsContainer.appendChild(div);
+                }
+            });
+
+            // 2. Генерация строк "Способности и заклинания" (18 строк)
+            const abilitiesContainer = document.getElementById('abilities-lines');
+            for (let i = 1; i <= 18; i++) {
+                const line = document.createElement('div');
+                line.className = 'lined-row';
+                line.innerHTML = `<input type="text" name="ability_${i}" aria-label="Способность ${i}">`;
+                abilitiesContainer.appendChild(line);
+            }
+
+            // 3. Генерация строк "Экипировка" (10 строк)
+            const equipContainer = document.getElementById('equipment-lines');
+            for (let i = 1; i <= 10; i++) {
+                const line = document.createElement('div');
+                line.className = 'lined-row';
+                line.innerHTML = `<input type="text" name="equip_${i}" aria-label="Экипировка ${i}">`;
+                equipContainer.appendChild(line);
+            }
+        }
+
+        // Переключение ромба владения навыком
+        function toggleProficiency(btn) {
+            btn.classList.toggle('active');
+            saveSheetData();
+        }
+
+        // Переключение слотов Привала и Лагеря
+        function toggleRestSlot(btn) {
+            btn.classList.toggle('checked');
+            saveSheetData();
+        }
+
+        // Сбор всех данных листа в объект
+        function collectSheetData() {
+            const data = {
+                inputs: {},
+                proficiencies: {},
+                restSlots: {}
+            };
+
+            document.querySelectorAll('#character-form input[name]').forEach(input => {
+                data.inputs[input.name] = input.value;
+            });
+
+            document.querySelectorAll('[data-prof]').forEach(btn => {
+                data.proficiencies[btn.dataset.prof] = btn.classList.contains('active');
+            });
+
+            document.querySelectorAll('[data-rest]').forEach(btn => {
+                data.restSlots[btn.dataset.rest] = btn.classList.contains('checked');
+            });
+
+            return data;
+        }
+
+        // Применение объекта данных к форме
+        function applySheetData(data) {
+            if (!data) return;
+
+            if (data.inputs) {
+                Object.entries(data.inputs).forEach(([name, val]) => {
+                    const input = document.querySelector(`#character-form input[name="${name}"]`);
+                    if (input) input.value = val;
+                });
+            }
+
+            document.querySelectorAll('[data-prof]').forEach(btn => {
+                const isActive = Boolean(data.proficiencies && data.proficiencies[btn.dataset.prof]);
+                btn.classList.toggle('active', isActive);
+            });
+
+            document.querySelectorAll('[data-rest]').forEach(btn => {
+                const isChecked = Boolean(data.restSlots && data.restSlots[btn.dataset.rest]);
+                btn.classList.toggle('checked', isChecked);
+            });
+        }
+
+        // Сохранение в localStorage с индикацией
+        let saveTimeout;
+        function saveSheetData() {
+            try {
+                const data = collectSheetData();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+                const statusEl = document.getElementById('save-status');
+                statusEl.textContent = '✓ Сохранено';
+                statusEl.style.opacity = '1';
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(() => {
+                    statusEl.style.opacity = '0.75';
+                }, 1500);
+            } catch (e) {
+                console.error('Ошибка сохранения в localStorage:', e);
+            }
+        }
+
+        // Загрузка из localStorage при старте
+        function loadSheetData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    applySheetData(JSON.parse(raw));
+                }
+            } catch (e) {
+                console.error('Ошибка чтения из localStorage:', e);
+            }
+        }
+
+        // Экспорт в JSON-файл
+        function exportJSON() {
+            const data = collectSheetData();
+            const charName = (data.inputs.char_name || 'Герой').trim().replace(/[^a-zA-Zа-яА-Я0-9_-]/g, '_');
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Лист_Персонажа_${charName}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('Лист персонажа экспортирован в JSON');
+        }
+
+        // Импорт из JSON-файла
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    applySheetData(parsed);
+                    saveSheetData();
+                    showToast('Данные персонажа успешно загружены!');
+                } catch (err) {
+                    showToast('Ошибка: некорректный формат файла JSON');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // Управление модальным окном очистки
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmReset() {
+            localStorage.removeItem(STORAGE_KEY);
+            document.getElementById('character-form').reset();
+            document.querySelectorAll('[data-prof]').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('[data-rest]').forEach(btn => btn.classList.remove('checked'));
+            closeResetModal();
+            showToast('Лист персонажа полностью очищен');
+        }
+
+        // Всплывающее уведомление
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Запуск при загрузке страницы
+        document.addEventListener('DOMContentLoaded', () => {
+            buildDynamicSections();
+            loadSheetData();
+
+            // Автосохранение при любом вводе текста
+            document.getElementById('character-form').addEventListener('input', saveSheetData);
+        });
+    </script>
+</body>
+</html>
